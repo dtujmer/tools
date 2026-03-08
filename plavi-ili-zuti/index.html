@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>plavi tjedan - žuti tjedan</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .text-display {
+            font-size: 5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .blue-week {
+            background-color: blue;
+            color: white;
+        }
+
+        .yellow-week {
+            background-color: gold;
+            color: black;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 12px;
+            left: 16px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 13px;
+            color: inherit;
+            text-decoration: none;
+            opacity: 0.6;
+            border-bottom: 1px solid currentColor;
+        }
+
+        .back-link:hover {
+            opacity: 1;
+        }
+    </style>
+    <script>
+        function getCurrentWeekType(today) {
+            // Get first day of the year
+            const firstDayOfYear = new Date(today.getFullYear(), 0, 1);
+            const firstMonday = new Date(firstDayOfYear);
+
+            // Find first Monday of the year
+            const dayOfWeek = firstMonday.getDay();
+            const daysToMonday = (dayOfWeek === 1) ? 0 : ((dayOfWeek === 0) ? 1 : (8 - dayOfWeek));
+            firstMonday.setDate(firstMonday.getDate() + daysToMonday);
+
+            // Calculate difference in weeks
+            const daysDifference = Math.floor((today - firstMonday) / (1000 * 60 * 60 * 24));
+            const fullWeeksDifference = Math.floor(daysDifference / 7);
+
+            const isBlueWeek = fullWeeksDifference % 2 === 0;
+            return isBlueWeek ? "BLUE WEEK" : "YELLOW WEEK";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get current date in Croatia timezone
+            const today = new Date();
+            const todayCroatia = new Date(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Zagreb' }).format(today));
+
+            const weekType = getCurrentWeekType(todayCroatia);
+
+            // Apply appropriate styling
+            document.body.className = weekType === "BLUE WEEK" ? "blue-week" : "yellow-week";
+
+            // Set appropriate text
+            const textDisplay = document.createElement('div');
+            textDisplay.className = 'text-display';
+            textDisplay.textContent = weekType === "BLUE WEEK" ? "PLAVI TJEDAN" : "ŽUTI TJEDAN";
+            document.body.appendChild(textDisplay);
+        });
+    </script>
+</head>
+<body>
+    <a class="back-link" href="/">tools.d11r.eu</a>
+    <!-- Content will be dynamically inserted by JavaScript -->
+</body>
+</html>
