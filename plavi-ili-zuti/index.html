@@ -70,7 +70,12 @@
         document.addEventListener('DOMContentLoaded', function() {
             // Get current date in Croatia timezone
             const today = new Date();
-            const todayCroatia = new Date(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Zagreb' }).format(today));
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Europe/Zagreb',
+                year: 'numeric', month: 'numeric', day: 'numeric'
+            }).formatToParts(today);
+            const p = Object.fromEntries(parts.map(x => [x.type, Number(x.value)]));
+            const todayCroatia = new Date(p.year, p.month - 1, p.day);
 
             const weekType = getCurrentWeekType(todayCroatia);
 
