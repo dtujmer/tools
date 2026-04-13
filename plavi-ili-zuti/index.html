@@ -49,18 +49,18 @@
         }
     </style>
     <script>
-        function getCurrentWeekType(today) {
-            // Get first day of the year
-            const firstDayOfYear = new Date(today.getFullYear(), 0, 1);
-            const firstMonday = new Date(firstDayOfYear);
+        function getCurrentWeekType(year, month, day) {
+            // Use UTC throughout to avoid DST affecting the day count
+            const todayUTC = Date.UTC(year, month - 1, day);
 
-            // Find first Monday of the year
-            const dayOfWeek = firstMonday.getDay();
+            // Find first Monday of the year in UTC
+            const firstDayUTC = Date.UTC(year, 0, 1);
+            const dayOfWeek = new Date(firstDayUTC).getUTCDay();
             const daysToMonday = (dayOfWeek === 1) ? 0 : ((dayOfWeek === 0) ? 1 : (8 - dayOfWeek));
-            firstMonday.setDate(firstMonday.getDate() + daysToMonday);
+            const firstMondayUTC = Date.UTC(year, 0, 1 + daysToMonday);
 
             // Calculate difference in weeks
-            const daysDifference = Math.floor((today - firstMonday) / (1000 * 60 * 60 * 24));
+            const daysDifference = Math.floor((todayUTC - firstMondayUTC) / (1000 * 60 * 60 * 24));
             const fullWeeksDifference = Math.floor(daysDifference / 7);
 
             const isBlueWeek = fullWeeksDifference % 2 === 0;
@@ -75,9 +75,7 @@
                 year: 'numeric', month: 'numeric', day: 'numeric'
             }).formatToParts(today);
             const p = Object.fromEntries(parts.map(x => [x.type, Number(x.value)]));
-            const todayCroatia = new Date(p.year, p.month - 1, p.day);
-
-            const weekType = getCurrentWeekType(todayCroatia);
+            const weekType = getCurrentWeekType(p.year, p.month, p.day);
 
             // Apply appropriate styling
             document.body.className = weekType === "BLUE WEEK" ? "blue-week" : "yellow-week";
